@@ -1,0 +1,15 @@
+{
+  "name": "@pinbot/shared-types",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}
