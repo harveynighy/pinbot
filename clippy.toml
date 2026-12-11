@@ -1,1 +1,1 @@
-doc-valid-idents = ["PinBot", ".."]
+doc-valid-idents = ["PinBot", "PostgreSQL", "WebSocket", ".."]

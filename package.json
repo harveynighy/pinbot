@@ -13,7 +13,7 @@
     "test": "pnpm --filter \"./web/**\" run test",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "e2e": "pnpm --filter @pinbot/e2e run test"
+    "e2e": "pnpm --filter @pinbot/widget run build && pnpm --filter @pinbot/e2e run test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

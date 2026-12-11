@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@pinbot/shared-types": "workspace:*",
     "preact": "^11.3.0"
   },
   "devDependencies": {

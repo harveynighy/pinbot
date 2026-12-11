@@ -96,7 +96,8 @@ once in Rust and exported to `web/shared-types`; CI fails if the generated files
 - **Elixir, Laravel, Rails:** heavier to self-host for this kind of tool.
 - **SQLite at launch:** may be revisited later.
 
-## Still to settle in KAN-55
+## Patterns
 
-The walking skeleton will choose the patterns for error handling, application state and module
-structure. They'll be added here when that spike is done.
+The walking skeleton (KAN-55) settled the patterns for error handling, application state, module
+structure, migrations and live updates. They're written up in
+[Server and widget patterns](../architecture/patterns.md).

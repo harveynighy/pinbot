@@ -13,6 +13,10 @@ export default defineConfig({
     },
     target: "es2020",
   },
+  // `pnpm dev` runs the playground page against a local server on :8080.
+  server: {
+    proxy: { "/api": { target: "http://localhost:8080", ws: true } },
+  },
   test: {
     environment: "jsdom",
   },

@@ -1,0 +1,40 @@
+# PinBot and its database. `docker compose up`, then open http://localhost:8080/demo/
+#
+# This file is for trying PinBot and for development. Before you put it on the
+# internet, set POSTGRES_PASSWORD in a .env file next to this one.
+name: pinbot
+
+services:
+  pinbot:
+    build: .
+    image: ghcr.io/harveynighy/pinbot:dev
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://pinbot:${POSTGRES_PASSWORD:-pinbot}@db:5432/pinbot
+      RUST_LOG: ${RUST_LOG:-info}
+    ports:
+      - "${PINBOT_PORT:-8080}:8080"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pinbot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pinbot}
+      POSTGRES_DB: pinbot
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # Published on localhost only, so `cargo run` and the tests can use it.
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pinbot -d pinbot"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  db-data:

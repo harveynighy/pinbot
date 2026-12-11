@@ -8,6 +8,10 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+pub mod pins;
+
+pub use pins::{LiveEvent, NewPin, Pin, PinValidationError, PinsQuery};
+
 /// The server's version, taken from the workspace at build time.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -33,6 +37,16 @@ pub struct Health {
 #[ts(export, export_to = "../../../web/shared-types/src/generated/")]
 pub enum HealthStatus {
     Ok,
+}
+
+/// The body of every error response from the API.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "../../../web/shared-types/src/generated/")]
+pub struct ApiError {
+    /// A stable, machine-readable code, such as `"invalid_comment"`.
+    pub code: String,
+    /// A sentence for people, safe to show in the UI.
+    pub message: String,
 }
 
 impl Health {
