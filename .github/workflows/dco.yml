@@ -19,10 +19,17 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_OPENER: ${{ github.event.pull_request.user.login }}
         run: |
           missing=0
           for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
             author=$(git show -s --format='%an <%ae>' "$sha")
+            # Dependabot cannot sign off its commits. Skip only its own commits,
+            # and only on PRs it opened, since a commit author can be set freely.
+            if [ "$PR_OPENER" = "dependabot[bot]" ] &&
+               [ "$author" = "dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>" ]; then
+              continue
+            fi
             if ! git show -s --format=%B "$sha" | grep -qiF "Signed-off-by: $author"; then
               echo "::error::Commit $sha has no 'Signed-off-by: $author' line."
               missing=1
