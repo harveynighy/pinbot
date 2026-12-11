@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PinBot demo page</title>
+    <style>
+      body {
+        max-width: 720px;
+        margin: 48px auto;
+        padding: 0 24px;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        color: #1c1917;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .plans {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+      }
+      .plan {
+        padding: 16px;
+        border: 1px solid #d6d3d1;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong id="logo">Acme Widgets</strong>
+      <nav><a href="#pricing">Pricing</a> · <a href="#contact">Contact</a></nav>
+    </header>
+    <main>
+      <h1 id="headline">Widgets for every workshop</h1>
+      <p>
+        This page is a stand-in for a client's website. Click <em>Leave feedback</em>, then click
+        anything on the page to pin a comment to it. Open this page in a second tab to see new pins
+        arrive live.
+      </p>
+      <section id="pricing" class="plans">
+        <div class="plan">
+          <h2>Starter</h2>
+          <p>£9 a month</p>
+          <button type="button">Choose Starter</button>
+        </div>
+        <div class="plan">
+          <h2>Workshop</h2>
+          <p>£29 a month</p>
+          <button type="button">Choose Workshop</button>
+        </div>
+      </section>
+      <footer id="contact">
+        <p>Questions? Write to the Acme team.</p>
+      </footer>
+    </main>
+    <script src="/widget/widget.js" defer></script>
+  </body>
+</html>

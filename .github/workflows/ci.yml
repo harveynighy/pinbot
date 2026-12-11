@@ -21,6 +21,20 @@ jobs:
   rust:
     name: Rust (fmt, clippy, tests, generated types)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pinbot
+          POSTGRES_PASSWORD: pinbot
+          POSTGRES_DB: pinbot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pinbot" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # Queries still compile offline; the tests use this database at run time.
+      DATABASE_URL: postgres://pinbot:pinbot@localhost:5432/pinbot
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,10 +45,14 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
-          tool: cargo-nextest
+          tool: cargo-nextest,sqlx-cli
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo nextest run --workspace --locked
+      - name: Offline query data (.sqlx) is up to date
+        run: |
+          cargo sqlx migrate run --source crates/server/migrations
+          cargo sqlx prepare --workspace --check -- --all-targets --locked
       - name: TypeScript types generated from Rust are up to date
         run: |
           git diff --exit-code -- web/shared-types/src/generated || {
@@ -78,6 +96,20 @@ jobs:
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pinbot
+          POSTGRES_PASSWORD: pinbot
+          POSTGRES_DB: pinbot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pinbot" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      # Queries still compile offline; the tests use this database at run time.
+      DATABASE_URL: postgres://pinbot:pinbot@localhost:5432/pinbot
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,6 +120,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: pnpm --filter @pinbot/e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
       - if: failure()
@@ -109,5 +143,21 @@ jobs:
         with:
           context: .
           push: false
+          load: true
+          # The tag docker-compose.yml uses, so `compose up` runs this build.
+          tags: ghcr.io/harveynighy/pinbot:dev
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: docker compose up serves the API and the demo page
+        run: |
+          docker compose up -d --wait --wait-timeout 120
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
+          curl -fsS http://localhost:8080/demo/ | grep -q "/widget/widget.js"
+          curl -fsS -o /dev/null http://localhost:8080/widget/widget.js
+          curl -fsS -X POST http://localhost:8080/api/pins -H "content-type: application/json" \
+            -d '{"page_url":"http://localhost:8080/demo/","selector":"#headline","comment":"Smoke test"}'
+          curl -fsS "http://localhost:8080/api/pins?url=http%3A%2F%2Flocalhost%3A8080%2Fdemo%2F" | grep -q "Smoke test"
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
