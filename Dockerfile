@@ -2,7 +2,7 @@
 # Builds the PinBot server as a small, non-root image.
 # The web apps are built here too, ready for the server to embed them (KAN-55).
 
-FROM node:22-bookworm-slim AS web
+FROM node:25-bookworm-slim AS web
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
