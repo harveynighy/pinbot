@@ -1,0 +1,19 @@
+[package]
+name = "pinbot-core"
+description = "Types and domain logic shared by the PinBot server and, through generated TypeScript, the web apps."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+ts-rs.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
