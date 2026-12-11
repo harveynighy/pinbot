@@ -22,3 +22,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Node majors move by hand, together with CI's setup-node version,
+      # and only to LTS releases. Odd releases (e.g. 25) are never LTS.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
