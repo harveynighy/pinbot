@@ -6,7 +6,12 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["web/**", "*.json", "!**/dist"]
+    "includes": [
+      "web/**",
+      "*.json",
+      "!**/dist",
+      "!web/shared-types/src/generated"
+    ]
   },
   "formatter": {
     "enabled": true,
