@@ -1,0 +1,77 @@
+name: Rust
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Compile-time query checks use the checked-in .sqlx folder, not a live database.
+  SQLX_OFFLINE: "true"
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        with:
+          tool: cargo-nextest
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: cargo lint
+
+      - name: Test
+        run: cargo nextest run --workspace --no-tests=warn
+
+      - name: Test documentation examples
+        run: cargo test --workspace --doc
+
+  generated-types:
+    name: Generated TypeScript types are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust version from rust-toolchain.toml
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Regenerate the TypeScript types from scratch
+        run: |
+          rm -rf web/shared-types/src/generated
+          cargo test --workspace export_bindings
+
+      - name: Fail if they differ from the committed files
+        run: |
+          changes=$(git status --porcelain -- web/shared-types/src/generated)
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            git diff -- web/shared-types/src/generated
+            echo "::error::The generated TypeScript types are out of date. Run cargo test and commit web/shared-types/src/generated."
+            exit 1
+          fi
+          echo "The generated TypeScript types are up to date."
