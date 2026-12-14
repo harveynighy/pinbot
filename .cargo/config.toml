@@ -1,0 +1,3 @@
+[alias]
+# cargo lint: the same clippy check CI runs, with warnings as errors.
+lint = "clippy --workspace --all-targets -- -D warnings"
