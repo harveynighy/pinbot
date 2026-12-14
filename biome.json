@@ -8,9 +8,12 @@
   "files": {
     "includes": [
       "web/**",
+      "e2e/**",
       "*.json",
       "!**/dist",
-      "!web/shared-types/src/generated"
+      "!web/shared-types/src/generated",
+      "!e2e/test-results",
+      "!e2e/playwright-report"
     ]
   },
   "formatter": {
