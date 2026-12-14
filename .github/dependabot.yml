@@ -30,3 +30,9 @@ updates:
     groups:
       actions:
         update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
