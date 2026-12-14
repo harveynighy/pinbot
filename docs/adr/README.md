@@ -26,3 +26,4 @@ new ADR and mark the old one **Superseded by ADR-00X**.
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [001](001-tech-stack.md) | Tech stack: Rust backend, TypeScript frontend | Accepted |
+| [002](002-generated-types.md) | Generate the TypeScript types with ts-rs | Accepted |
