@@ -1,0 +1,8 @@
+# Keep the build context small: only what the image build needs.
+.git
+target
+node_modules
+**/node_modules
+**/dist
+e2e/test-results
+e2e/playwright-report
